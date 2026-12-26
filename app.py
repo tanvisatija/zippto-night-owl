@@ -39,10 +39,12 @@ st.markdown("""
     }
     div[data-testid="stMetric"] {
         background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px;
-        padding: 0.75rem 0.9rem;
+        padding: 0.65rem 0.7rem;
     }
-    div[data-testid="stMetricLabel"] { font-size: 0.78rem !important; color: #64748B !important; font-weight: 600; }
-    div[data-testid="stMetricValue"] { font-size: 1.38rem !important; color: #0F172A !important; font-weight: 800; }
+    div[data-testid="stMetricLabel"] { font-size: 0.74rem !important; color: #64748B !important; font-weight: 700; white-space: nowrap; }
+    div[data-testid="stMetricValue"] { font-size: 1.18rem !important; color: #0F172A !important; font-weight: 800; }
+    div[data-testid="stMetricDelta"] { font-size: 0.72rem !important; }
+    button[data-baseweb="tab"] { padding-left: 0.65rem !important; padding-right: 0.65rem !important; font-size: 0.85rem !important; font-weight: 600; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -159,11 +161,11 @@ st.markdown("""
 # TABS
 # ---------------------------------------------------------------------------
 tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
-    "📊 Overview & Drill-Down",
-    "💰 Unit Economics & Simulator",
-    "🧪 Experiment & Novelty Decay",
-    "📋 12 Questions & SQL",
-    "🔮 Bonus: Spillover & Forecast",
+    "📊 Overview",
+    "💰 Unit Economics",
+    "🧪 Experiment",
+    "📋 Q1–Q12 & SQL",
+    "🔮 Bonus",
     "💬 Ask the Data",
 ])
 
@@ -181,21 +183,21 @@ with tab1:
     if len(night_sub) > 0:
         nc = night_sub.groupby("customer_id")["order_id"].count()
         rep_rate = 100.0 * (nc >= 2).mean()
-        rep_lbl = "Night Repeat Rate (≥2)"
+        rep_lbl = "Night Repeat"
     else:
         cc = fdf.groupby("customer_id")["order_id"].count()
         rep_rate = 100.0 * (cc >= 2).mean() if len(cc) else 0.0
-        rep_lbl = "Repeat Rate (≥2)"
+        rep_lbl = "Repeat Rate"
 
     refund_pct = 100.0 * float(fdf["refund_amount"].sum()) / float(fdf["gmv"].sum()) if fdf["gmv"].sum() > 0 else 0.0
 
     c1, c2, c3, c4, c5, c6 = st.columns(6)
-    c1.metric("Delivered Orders", f"{n_orders:,}", f"{100*len(night_sub)/n_orders:.1f}% night" if n_orders else None)
-    c2.metric("Net GMV", f"₹{net_gmv/1e7:.2f} Cr" if net_gmv >= 1e7 else f"₹{net_gmv/1e5:.1f} L", f"Refund {refund_pct:.2f}%")
-    c3.metric("AOV (Gross GMV)", f"₹{aov:,.2f}")
-    c4.metric("CM / Order", f"₹{cm_per_order:+,.2f}", f"Store: ₹{total_fixed_store_shown/1e5:.1f}L{store_note}" if total_fixed_store_shown > 0 else "No night store cost")
-    c5.metric(rep_lbl, f"{rep_rate:.1f}%")
-    c6.metric("On-Time %", f"{on_time:.2f}%")
+    c1.metric("Orders", f"{n_orders:,}", f"{100*len(night_sub)/n_orders:.1f}% night" if n_orders else None)
+    c2.metric("Net GMV", f"₹{net_gmv/1e7:.2f} Cr" if net_gmv >= 1e7 else f"₹{net_gmv/1e5:.1f} L", f"Ref {refund_pct:.2f}%")
+    c3.metric("AOV (GMV)", f"₹{aov:,.2f}")
+    c4.metric("CM / Order", f"₹{cm_per_order:+,.2f}", f"St ₹{total_fixed_store_shown/1e5:.1f}L" if total_fixed_store_shown > 0 else "Ex-store")
+    c5.metric(rep_lbl, f"{rep_rate:.1f}%", "≥2 orders")
+    c6.metric("On-Time %", f"{on_time:.2f}%", "≤ promised")
 
     st.markdown("")
     col_l, col_r = st.columns([1.35, 1])
