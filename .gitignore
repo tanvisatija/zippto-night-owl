@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.env
+
+# Raw zip & large regenerable local DB
+dataset.zip
+raw/
+data/zippto.duckdb
+data/orders_clean.parquet
+data/cancelled_clean.parquet
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
